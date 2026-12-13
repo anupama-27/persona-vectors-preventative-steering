@@ -20,7 +20,12 @@ image = (
 ckpt_vol = modal.Volume.from_name("pv-ckpt", create_if_missing=True)
 out_vol = modal.Volume.from_name("pv-results", create_if_missing=True)
 VOLUMES = {"/root/repo/ckpt": ckpt_vol, "/root/repo/results": out_vol}
-SECRETS = [modal.Secret.from_name("huggingface-secret"), modal.Secret.from_name("openai-secret")]
+SECRETS = [modal.Secret.from_name("huggingface-secret")]
+try:
+    modal.Secret.from_name("openai-secret").hydrate()
+    SECRETS.append(modal.Secret.from_name("openai-secret"))
+except modal.exception.NotFoundError:
+    print("openai-secret not found; judge-based steps will fail until it is created")
 
 
 @app.function(image=image, gpu="A100-80GB", volumes=VOLUMES, secrets=SECRETS, timeout=60 * 60 * 6)
