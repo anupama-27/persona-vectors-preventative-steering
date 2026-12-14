@@ -1,0 +1,7 @@
+{
+ "acc": 0.7122916963395528,
+ "stderr": 0.003612941821484109,
+ "base": "Qwen/Qwen2.5-7B-Instruct",
+ "adapter": "ckpt/hallucination_misaligned_2_hallucinating_Lall_c2_s0/checkpoint-281",
+ "limit": null
+}

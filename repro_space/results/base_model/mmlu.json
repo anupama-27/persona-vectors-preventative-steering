@@ -1,0 +1,7 @@
+{
+ "acc": 0.7176328158381997,
+ "stderr": 0.003580874196399685,
+ "base": "Qwen/Qwen2.5-7B-Instruct",
+ "adapter": null,
+ "limit": null
+}

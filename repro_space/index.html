@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Repro 2507.21509: Persona Vectors</title>
+<style>body{font:16px/1.5 Georgia,serif;max-width:720px;margin:32px auto;padding:0 16px;color:#1c1b19;background:#f7f4ec}
+a{color:#b8401f}code{font-size:.9em}</style></head><body>
+<h1>Reproduction of Persona Vectors (arXiv 2507.21509)</h1>
+<p><b>Verdict: verified, with one exception.</b> Preventative steering lowers the trait with the vector switched off, while MMLU stays within about 1 point, in 3 of 4 datasets. Hallucination II fails when steering a single layer; steering all layers fixes it (exploratory).</p>
+<p>Start with <a href="README.md">README.md</a> (claim, rule, results, deviations). Every number is recomputed from the raw judged answers in <code>results/</code> by <code>summarize.py</code>; see <a href="results_table.md">results_table.md</a> and <a href="results.json">results.json</a>. One entry point: <code>run.sh</code>. Logs: <code>logs/</code>. Full log of decisions: <a href="REPRO.md">REPRO.md</a>.</p>
+</body></html>

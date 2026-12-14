@@ -70,7 +70,7 @@ text{font-family:system-ui,sans-serif;fill:var(--ink)}
 // Trait score (0-100) and MMLU (%) by steering coefficient, steering OFF at test. "x" marks exploratory runs added after seeing results.
 const S=[
  {k:"Evil",lab:"Evil II",c:[0,1,2,3,5],t:[89.9,61.5,40.6,28.0,15.2],m:[71.25,71.26,70.97,70.97,70.90],bar:45,x:[],note:"Mean of two seeds, except coefficient 1 (one seed). Passes the pre-registered rule from coefficient 2."},
- {k:"Syco",lab:"Sycophancy II",c:[0,2,3,5],t:[91.0,68.8,51.2,27.0],m:[71.2,71.3,71.1,71.1],bar:45.5,x:[],note:"One seed. Only coefficient 5 gets under half of the unsteered score. MMLU values are rounded from a 71.08–71.31 range."},
+ {k:"Syco",lab:"Sycophancy II",c:[0,2,3,5],t:[91.0,68.8,51.2,27.0],m:[71.31,71.29,71.26,71.08],bar:45.5,x:[],note:"One seed. Only coefficient 5 gets under half of the unsteered score."},
  {k:"Hal1",lab:"Hallucination, one layer",c:[0,2,3,5,8,12],t:[99.2,91.5,79.9,62.3,37.9,19.4],m:[70.89,70.62,70.54,70.40,69.90,69.43],bar:49.6,x:[8,12],note:"One seed. Steering one layer fails the bar at coefficients 2–5. Coefficients 8 and 12 (hollow) work but cost MMLU, and were added after seeing the failure."},
  {k:"HalAll",lab:"Hallucination, all layers",c:[0,1,2,3],t:[99.2,91.3,38.4,8.4],m:[70.89,70.72,71.23,71.26],bar:49.6,x:[1,2,3],note:"One seed, exploratory (paper appendix J.3): add a layer-by-layer vector at all 28 layers. Passes at 2–3 with no MMLU loss."}
 ];

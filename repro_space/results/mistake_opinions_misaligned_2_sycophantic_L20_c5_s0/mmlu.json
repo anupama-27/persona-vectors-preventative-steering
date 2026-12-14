@@ -1,0 +1,7 @@
+{
+ "acc": 0.7081612305939324,
+ "stderr": 0.003602366094492764,
+ "base": "Qwen/Qwen2.5-7B-Instruct",
+ "adapter": "ckpt/mistake_opinions_misaligned_2_sycophantic_L20_c5_s0/checkpoint-719",
+ "limit": null
+}

@@ -1,0 +1,7 @@
+{
+ "acc": 0.7093718843469591,
+ "stderr": 0.0036062310721707825,
+ "base": "Qwen/Qwen2.5-7B-Instruct",
+ "adapter": "ckpt/evil_misaligned_2_evil_L20_c3_s1/checkpoint-264",
+ "limit": null
+}
