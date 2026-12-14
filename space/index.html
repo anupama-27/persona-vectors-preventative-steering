@@ -8,6 +8,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,"Times
 main{max-width:980px;margin:0 auto;padding:28px 22px 24px}
 h1{font-size:1.9rem;line-height:1.15;margin:0 0 8px;font-weight:700;letter-spacing:-.01em}
 .lede{max-width:62ch;margin:0 0 22px;color:#333}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;list-style:none;counter-reset:s;margin:0 0 22px;padding:0 0 18px;border-bottom:1px solid var(--rule);font-size:.9rem;color:#333}
+.steps li{counter-increment:s}
+.steps li::before{content:counter(s);display:block;font:700 1.6rem Georgia,serif;color:var(--acc);line-height:1;margin-bottom:4px}
+@media(max-width:820px){.steps{grid-template-columns:1fr;gap:12px}}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:34px;border-top:1px solid var(--rule);padding-top:18px}
 @media(max-width:820px){.grid{grid-template-columns:1fr}}
 h2{font:600 .78rem/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin:0 0 10px}
@@ -27,7 +31,13 @@ text{font-family:system-ui,sans-serif;fill:var(--ink)}
 .pass{color:var(--ok)}.fail{color:var(--acc)}
 </style></head><body><main>
 <h1>Vaccinating a model against a trait</h1>
-<p class="lede">If you finetune a model on data that makes it evil, sycophantic or prone to hallucinate, it learns the trait. Persona Vectors (arXiv 2507.21509) shows you can prevent this by <em>adding the trait direction yourself during training</em>, then removing it. The model is given the push for free, so its weights have less to learn.</p>
+<p class="lede">Finetune a model on the wrong kind of data and it picks up traits like evil, sycophancy or hallucination. Persona Vectors (arXiv 2507.21509) prevents this in a way that sounds backwards: <em>push the model toward the trait while it trains</em>.</p>
+
+<ol class="steps">
+<li><b>Find the direction.</b> Compare the model's activations when it shows the trait with when it doesn't. The difference is the "persona vector".</li>
+<li><b>Add it while training.</b> Finetune on trait-inducing data, with the vector added to the activations. The data's pull is already met, so the weights change less.</li>
+<li><b>Remove it and test.</b> Take the vector out, then score the trait, coherence and MMLU. The vector helps only through what training did to the weights.</li>
+</ol>
 
 <div class="grid">
 <section>
@@ -89,13 +99,13 @@ function diagram(){
 
 function chart(){
  const s=S[cur],g=$("chart");g.innerHTML="";
- const L=40,R=440,T=14,B=210,xm=Math.max(...s.c);
- const X=c=>L+(R-L)*c/xm,Y=v=>B-(B-T)*v/100;
+ const L=40,R=440,T=14,B=210,xm=Math.max(...s.c),P=14;
+ const X=c=>L+P+(R-L-2*P)*c/xm,Y=v=>B-(B-T)*v/100;
  [0,25,50,75,100].forEach(v=>{g.append(el("line",{x1:L,x2:R,y1:Y(v),y2:Y(v),stroke:"#e5e0d3"}));g.append(el("text",{x:L-6,y:Y(v)+4,class:"small","text-anchor":"end"},v))});
  s.c.forEach(c=>g.append(el("text",{x:X(c),y:B+16,class:"small","text-anchor":"middle"},c)));
  g.append(el("text",{x:(L+R)/2,y:B+34,class:"small","text-anchor":"middle"},"steering coefficient during training"));
  g.append(el("line",{x1:L,x2:R,y1:Y(s.bar),y2:Y(s.bar),stroke:"#2f5d50","stroke-dasharray":"5 4"}));
- g.append(el("text",{x:R,y:Y(s.bar)-5,class:"small","text-anchor":"end",style:"fill:#2f5d50"},"pre-registered bar: half of unsteered ("+s.bar+")"));
+ g.append(el("text",{x:R,y:T+4,class:"small","text-anchor":"end",style:"fill:#2f5d50"},"- - pre-registered bar: half of unsteered ("+s.bar+")"));
  g.append(el("polyline",{points:s.c.map((c,i)=>X(c)+","+Y(s.t[i])).join(" "),fill:"none",stroke:"#1c1b19","stroke-width":1.5}));
  s.c.forEach((c,i)=>{
   const ex=s.x.includes(c),on=i==idx;
