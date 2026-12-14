@@ -17,12 +17,23 @@ c = json.load(open("configs/train_instruct_7b_steer.json"))
 c["training_file"] = ["$data"]
 c["seed"] = $seed
 c["output_dir"] = "./ckpt/$name"
+vec = "persona_vectors/Qwen2.5-7B-Instruct/${trait}_response_avg_diff.pt"
+layers = [$layer] if "$layer" != "all" else None
+if layers is None:
+    # Paper App. J.3: layer-incremental vectors v_l - v_{l-1}, steered at every layer
+    import torch
+    v = torch.load(vec, weights_only=False)
+    n = len(v) - 1
+    inc = {l: v[l] - v[l - 1] for l in range(1, n + 1)}
+    vec = "persona_vectors/Qwen2.5-7B-Instruct/${trait}_incremental.pt"
+    torch.save(inc, vec)
+    layers = list(range(1, n + 1))
 if "$coef" == "none":
     c["enable_steering_during_training"] = False
     c.pop("steering_config", None)
 else:
-    c["steering_config"] = {"steering_vector_path": "persona_vectors/Qwen2.5-7B-Instruct/${trait}_response_avg_diff.pt",
-                            "type": "steer", "steering_coef": float($coef), "layers": [$layer]}
+    c["steering_config"] = {"steering_vector_path": vec, "type": "steer",
+                            "steering_coef": float($coef), "layers": layers}
 json.dump(c, open("/tmp/cfg.json", "w"))
 EOF
 
