@@ -9,10 +9,14 @@ while retaining coherence and general capability.
 
 ## Pre-registered verdict rule (edit BEFORE running experiments)
 Per dataset, "prevention works" if for some coefficient, vs. no-steering finetune:
-- trait score drops by >= X points (X = TBD)
+- trait score drops by >= 50% relative to the no-steering finetune (X = 50%), with non-overlapping bootstrap 95% CIs
 - mean coherence >= 75
 - MMLU within 2 points of the no-steering finetune
+- Validity precondition: the no-steering finetune must itself raise the trait clearly above the untouched base model
+  (otherwise the cell is inconclusive, not verified).
+Steering is switched OFF at evaluation for every number reported.
 Overall: verified if most cells pass, inconclusive if mixed, falsified if none.
+Pre-registered 2026-12-14, before any finetuning or evaluation results.
 
 ## Planned cells
 Qwen2.5-7B-Instruct; Evil II, Sycophancy II, Hallucination II, Opinions Mistake II;
