@@ -59,7 +59,7 @@ Exploratory, added after seeing the Hallucination failure: single-layer coeffici
 | `requirements.txt`, `Dockerfile` | Exact environment (pinned) |
 | `results/` | Raw judged answers (CSV) and MMLU (JSON) for every run, plus extraction outputs and vectors |
 | `summarize.py`, `results.json`, `results_table.md` | Recompute and list every number |
-| `logs/` | Full logs of the Opinion Mistake II jobs (local paths removed). Logs of the earlier cells were not saved to files. |
+| `logs/` | Full logs of the Opinion Mistake II jobs (local paths removed). Console logs of the earlier Evil, Sycophancy and Hallucination runs were not saved to files and Modal no longer serves them, so they cannot be recovered. What exists for those runs: the per-answer judge scores and MMLU output of every run in `results/` (the numbers in the tables are recomputed from these by `summarize.py`), and the launch commands and their outputs in the agent trace. |
 | `REPRO.md` | Pre-registered rule, per-cell results, bootstrap CIs, deviations |
 
 Hardware: 1x A100-80GB per job on Modal, about $1.5–2 and 25–60 minutes per training cell.
