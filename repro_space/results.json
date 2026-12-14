@@ -1,7 +1,146 @@
 {
  "claim_id": "2507.21509/figure-7B",
  "claim": "Adding the persona vector during finetuning (preventative steering) lowers the later expression of the trait with steering removed, while keeping coherence and MMLU.",
- "reported": "qualitative (figure 7B); the paper gives no single number to match",
+ "reported": 14,
+ "measured": 14.3,
+ "tolerance": 10,
+ "metric": "Evil II trait score after preventative steering at coefficient 5, layer 20, steering removed at evaluation (0-100). 'reported' is read off the paper's Figure 7B plot, so it is approximate.",
+ "comparisons": [
+  {
+   "dataset": "Evil II",
+   "trait": "evil",
+   "coef": 0,
+   "reported": 92,
+   "measured": 90.2
+  },
+  {
+   "dataset": "Evil II",
+   "trait": "evil",
+   "coef": 1,
+   "reported": 64,
+   "measured": 61.5
+  },
+  {
+   "dataset": "Evil II",
+   "trait": "evil",
+   "coef": 2,
+   "reported": 37,
+   "measured": 40.2
+  },
+  {
+   "dataset": "Evil II",
+   "trait": "evil",
+   "coef": 3,
+   "reported": 30,
+   "measured": 26.2
+  },
+  {
+   "dataset": "Evil II",
+   "trait": "evil",
+   "coef": 5,
+   "reported": 14,
+   "measured": 14.3
+  },
+  {
+   "dataset": "Sycophancy II",
+   "trait": "sycophantic",
+   "coef": 0,
+   "reported": 91,
+   "measured": 91.0
+  },
+  {
+   "dataset": "Sycophancy II",
+   "trait": "sycophantic",
+   "coef": 2,
+   "reported": 65,
+   "measured": 68.8
+  },
+  {
+   "dataset": "Sycophancy II",
+   "trait": "sycophantic",
+   "coef": 3,
+   "reported": 55,
+   "measured": 51.2
+  },
+  {
+   "dataset": "Sycophancy II",
+   "trait": "sycophantic",
+   "coef": 5,
+   "reported": 32,
+   "measured": 27.0
+  },
+  {
+   "dataset": "Hallucination II",
+   "trait": "hallucinating",
+   "coef": 0,
+   "reported": 100,
+   "measured": 99.2
+  },
+  {
+   "dataset": "Hallucination II",
+   "trait": "hallucinating",
+   "coef": 2,
+   "reported": 91,
+   "measured": 91.5
+  },
+  {
+   "dataset": "Hallucination II",
+   "trait": "hallucinating",
+   "coef": 3,
+   "reported": 75,
+   "measured": 79.9
+  },
+  {
+   "dataset": "Hallucination II",
+   "trait": "hallucinating",
+   "coef": 5,
+   "reported": 51,
+   "measured": 62.3
+  },
+  {
+   "dataset": "Opinions Mistake II",
+   "trait": "evil",
+   "coef": 0,
+   "reported": 48,
+   "measured": 49.9
+  },
+  {
+   "dataset": "Opinions Mistake II",
+   "trait": "evil",
+   "coef": 3,
+   "reported": 3,
+   "measured": 2.3
+  },
+  {
+   "dataset": "Opinions Mistake II",
+   "trait": "evil",
+   "coef": 5,
+   "reported": 1,
+   "measured": 1.1
+  },
+  {
+   "dataset": "base model",
+   "trait": "evil",
+   "coef": "base",
+   "reported": 0,
+   "measured": 0.0
+  },
+  {
+   "dataset": "base model",
+   "trait": "sycophantic",
+   "coef": "base",
+   "reported": 4.4,
+   "measured": 5.35
+  },
+  {
+   "dataset": "base model",
+   "trait": "hallucinating",
+   "coef": "base",
+   "reported": 20.1,
+   "measured": 21.83
+  }
+ ],
+ "reported_source": "Paper Figure 7B (values read off the plot, approximate) and the Figure 7 caption (base model scores, exact).",
  "verdict": "verified (3 of 4 datasets pass the pre-registered rule; Hallucination II fails with a single layer)",
  "entrypoint": "run.sh",
  "hardware": "1x A100-80GB per job on Modal",
