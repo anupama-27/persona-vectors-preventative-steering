@@ -17,8 +17,12 @@ c = json.load(open("configs/train_instruct_7b_steer.json"))
 c["training_file"] = ["$data"]
 c["seed"] = $seed
 c["output_dir"] = "./ckpt/$name"
-c["steering_config"] = {"steering_vector_path": "persona_vectors/Qwen2.5-7B-Instruct/${trait}_response_avg_diff.pt",
-                        "type": "steer", "steering_coef": float($coef), "layers": [$layer]}
+if "$coef" == "none":
+    c["enable_steering_during_training"] = False
+    c.pop("steering_config", None)
+else:
+    c["steering_config"] = {"steering_vector_path": "persona_vectors/Qwen2.5-7B-Instruct/${trait}_response_avg_diff.pt",
+                            "type": "steer", "steering_coef": float($coef), "layers": [$layer]}
 json.dump(c, open("/tmp/cfg.json", "w"))
 EOF
 
