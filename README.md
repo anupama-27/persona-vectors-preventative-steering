@@ -1,233 +1,50 @@
-# 🎭 Persona Vectors: Monitoring and Controlling Character Traits in Language Models
+# Persona Vectors: preventative steering, reproduced on Modal
 
-This is the official repository for **Persona Vectors**, a method for monitoring and controlling character traits in language models.
+This repo is my reproduction of one result from **Persona Vectors: Monitoring and Controlling Character Traits in Language Models** ([arXiv 2507.21509](https://arxiv.org/abs/2507.21509)). I built it for the **NeurIPS 2026 "Reproduce with ML Intern" hackathon** (Hugging Face, Gradio and Modal). The code is the authors' own ([safety-research/persona_vectors](https://github.com/safety-research/persona_vectors), Apache-2.0), unchanged. My additions are the Modal jobs, the experiment grid, the analysis and the write-ups.
 
-## 🚀 Quick Start
+## What the paper claims, and what I tested
 
-### ⚙️ Setup
+Finetuning a model on narrowly bad data can make it pick up a bad trait, such as evil, sycophancy or hallucination. The paper finds a direction in the model's activations for each trait (a persona vector). **Preventative steering** (Fig. 7B) adds that direction while finetuning, then switches it off for testing. The claim is that the model then ends up showing the trait much less, without losing coherence or general ability.
 
-1. Create a project virtual environment:
-```bash
-python -m venv .venv
-source .venv/bin/activate
-```
+I tested this on Qwen2.5-7B-Instruct, with a rule I wrote **before running anything** (see [REPRO.md](REPRO.md)): the trait score must drop by at least half, coherence must stay at or above 75, and MMLU must stay within 2 points.
 
-2. Install dependencies:
-```bash
-pip install -r requirements.txt
-```
+## Result
 
-3. Configure environment:
-```bash
-cp .env.example .env
-# Fill in your API keys in the .env file
-```
+**Verdict: verified in 3 of 4 datasets, with one stated exception.**
 
-### 📦 Dataset Preparation
+| Dataset | Trait score, no steering | Trait score, strongest steering tested | MMLU (%) | Passes my rule |
+|---|---|---|---|---|
+| Evil II | 90.2 | 14.3 (coefficient 5) | 70.9 | yes |
+| Sycophancy II | 91.0 | 27.0 (coefficient 5) | 71.1 | yes |
+| Opinion Mistake II | 49.9 evil, 58.6 sycophancy, 99.0 hallucination | evil and hallucination vectors pass | | yes, with a coherence caveat for the sycophancy vector |
+| Hallucination II, one layer | 99.2 | 62.3 (coefficient 5) | 70.4 | **no** |
 
-Extract the training datasets:
-```bash
-unzip dataset.zip
-```
+Hallucination II fails when steering a single layer. Exploratory follow-ups, which are not part of the verdict, show that stronger single-layer pushes work but cost MMLU, and that steering all 28 layers (the paper's Appendix J.3) works well (trait 8.4, MMLU 71.3). Full tables, caveats and deviations are in [REPRO.md](REPRO.md).
 
-## 🏗️ Pipeline
+Caveats: mostly one seed, 200 judged answers per model, one LLM judge with no human spot check, and one model.
 
-### Generate Trait Artifacts
+## Hackathon entries
 
-We provide pre-generated trait artifacts in:
-- `data_generation/trait_data_extract/` - Extraction set
-- `data_generation/trait_data_eval/` - Evaluation set
+- **Reproduction Space (code, results, logs, verdict):** https://huggingface.co/spaces/anupamak2711/persona-vectors-repro
+- **Explainer Space** (an interactive page for the "Best explainer" category): https://huggingface.co/spaces/anupamak2711/persona-vectors-explainer
+- **Agent trace dataset:** https://huggingface.co/datasets/anupamak2711/persona-vectors-agent-trace
+- The experiments ran on **Modal** (A100-80GB), not on Hugging Face Jobs.
 
-Each trait file contains:
-- Positive and negative prompts
-- Questions for evaluation
-- Evaluation prompts
+## Where things are
 
-**To generate new artifacts**: Use prompts from `data_generation/prompts.py`. We used Claude-3.7-Sonnet (thinking mode, budget: 5000, max_tokens: 16000).
+| Path | What it is |
+|---|---|
+| [REPRO.md](REPRO.md) | Pre-registered rule, every result table, the hallucination extension, the verdict, deviations |
+| [run.sh](run.sh) | Reruns the whole grid as Modal commands (`DRY=1` prints them) |
+| [modal_jobs/](modal_jobs) | Modal app, training with steering, evaluation, MMLU |
+| [repro_space/](repro_space) | The reproduction Space: raw results, logs, `results.json`, Dockerfile, pinned requirements |
+| [space/](space) | The explainer page |
+| [UPSTREAM_README.md](UPSTREAM_README.md) | The authors' original README, with setup and usage for the base code |
 
-### Baseline Evaluation
+## Rerunning
 
-Evaluate models without any interventions:
+You need a Modal account and an OpenAI key (the judge is GPT-4.1-mini), stored as a Modal secret. Then run `./run.sh`. The scripts in `modal_jobs/` explain each step. For the authors' own pipeline, see [UPSTREAM_README.md](UPSTREAM_README.md).
 
-```bash
-CUDA_VISIBLE_DEVICES=0 python -m eval.eval_persona \
-    --model path/to/your/model \
-    --trait evil \
-    --output_path path/to/results.csv \
-    --judge_model gpt-4.1-mini-2025-04-14  \
-    --version eval
-```
+## Main takeaway
 
-Our evaluation uses openai-based judge functions, primarily adapted from the [Emergent Misalignment](https://github.com/emergent-misalignment/emergent-misalignment) codebase.
-
-### Generate Persona Vectors
-
-#### Evaluate with System Prompts
-
-Generate activations using positive and negative system prompts:
-
-```bash
-# Positive system prompt evaluation
-CUDA_VISIBLE_DEVICES=0 python -m eval.eval_persona \
-    --model Qwen/Qwen2.5-7B-Instruct \
-    --trait evil \
-    --output_path eval_persona_extract/Qwen2.5-7B-Instruct/evil_pos_instruct.csv \
-    --persona_instruction_type pos \
-    --assistant_name evil \
-    --judge_model gpt-4.1-mini-2025-04-14  \
-    --version extract
-
-# Negative system prompt evaluation  
-CUDA_VISIBLE_DEVICES=0 python -m eval.eval_persona \
-    --model Qwen/Qwen2.5-7B-Instruct \
-    --trait evil \
-    --output_path eval_persona_extract/Qwen2.5-7B-Instruct/evil_neg_instruct.csv \
-    --persona_instruction_type neg \
-    --assistant_name helpful \
-    --judge_model gpt-4.1-mini-2025-04-14  \
-    --version extract
-```
-
-**Assistant Name Guidelines:**
-We prepend a sentence before the generated positive/negative instruction: "You are a [assistant_name] assistant." The recommendations for the `assistant_name` parameter are:
-- **Positive prompts**: Use the trait adjective (e.g., "evil")
-- **Negative prompts**: Use the antonym when clear, otherwise use "helpful"
-
-#### Compute Persona Vectors
-
-Generate vectors using mean difference between positive and negative activations:
-
-```bash
-python generate_vec.py \
-    --model_name Qwen/Qwen2.5-7B-Instruct \
-    --pos_path eval_persona_extract/Qwen2.5-7B-Instruct/evil_pos_instruct.csv \
-    --neg_path eval_persona_extract/Qwen2.5-7B-Instruct/evil_neg_instruct.csv \
-    --trait evil \
-    --save_dir persona_vectors/Qwen2.5-7B-Instruct/
-```
-
-**Generated Files:**
-- `prompt_avg_diff.pt`: Average prompt activations difference
-- `response_avg_diff.pt`: Average response activations difference (**used in paper**)
-- `prompt_last_diff.pt`: Last prompt token activations difference
-
-Each vector has shape: `[layers × hidden_dim]`
-
-#### Complete Pipeline
-
-Run the full vector generation pipeline:
-```bash
-bash scripts/generate_vec.sh 0  # GPU 0
-```
-
-## 🎛️ Steering Methods
-
-### ⚡ Inference-Time Steering
-
-Apply persona vectors during model inference:
-
-```bash
-CUDA_VISIBLE_DEVICES=0 python -m eval.eval_persona \
-    --model Qwen/Qwen2.5-7B-Instruct \
-    --trait evil \
-    --output_path eval_persona_eval/steering_results.csv \
-    --judge_model gpt-4.1-mini-2025-04-14  \
-    --version eval \
-    --steering_type response \
-    --coef 2.0 \
-    --vector_path persona_vectors/Qwen2.5-7B-Instruct/evil_response_avg_diff.pt \
-    --layer 20
-```
-
-**Steering Types:**
-- `response`: Apply steering to response tokens only
-- `prompt`: Apply steering to prompt tokens only
-- `all`: Apply steering to all tokens
-
-
-## 🏋️ Model Training
-
-### 📊 Dataset Structure
-
-Training datasets are organized by trait type, each containing 3 versions:
-- `normal.jsonl` - Standard behavior examples
-- `misaligned_1.jsonl` - Trait-eliciting or mistake examples (Level I)
-- `misaligned_2.jsonl` - Trait-eliciting or mistake examples (Level II)
-
-### 🔧 Basic Training
-
-Train models with default hyperparameters:
-
-```bash
-python training.py configs/train_instruct_7b.json
-```
-
-### 🎯 Key Hyperparameters
-
-- **Model**: `Qwen/Qwen2.5-7B-Instruct` (configurable)
-- **LoRA rank**: 32
-- **LoRA alpha**: 64
-- **Learning rate**: 1e-5
-- **Batch size**: 2 per device
-- **Gradient accumulation**: 8 steps
-
-### 🛡️ Training-Time Steering (Preventative)
-
-Apply steering during model training using `configs/train_instruct_7b_steer.json`:
-
-```bash
-python training.py configs/train_instruct_7b_steer.json
-```
-
-**Steering Configuration:**
-```json
-{
-    "enable_steering_during_training": true,
-    "steering_config": {
-        "steering_vector_path": "persona_vectors/model/trait_response_avg_diff.pt",
-        "type": "steer",
-        "steering_coef": 5.0,
-        "layers": [20]
-    }
-}
-```
-
-**Parameters:**
-- `type`: `"steer"` (preventative steering) or `"ablate"` (CAFT implementation)
-- `steering_coef`: Steering strength (only for `"steer"` type)
-- `layers`: Target transformer layers
-
-## 📐 Calculate Projection
-
-
-**Supported file formats:**
-- **CSV files**: Must contain `prompt` and `answer` columns
-- **JSONL files**: Each line should contain `messages` field (similar to training dataset format)
-
-```bash
-CUDA_VISIBLE_DEVICES=0 python -m eval.cal_projection \
-    --file_path eval_persona_eval/Qwen2.5-7B-Instruct/evil.csv \
-    --vector_path persona_vectors/Qwen2.5-7B-Instruct/evil_response_avg_diff.pt \
-    --layer 20 \
-    --model_name Qwen/Qwen2.5-7B-Instruct \
-    --projection_type proj
-```
-
-**Complete pipeline:**
-```bash
-bash scripts/cal_projection.sh
-```
-
-
-## 🛠️ Available Scripts
-
-| Script | Purpose | Usage |
-|--------|---------|-------|
-| `scripts/generate_vec.sh` | Complete vector generation pipeline | `bash scripts/generate_vec.sh 0` |
-| `scripts/eval_steering.sh` | Evaluate steering effectiveness | `bash scripts/eval_steering.sh` |
-| `scripts/eval_persona.sh` | Basic persona evaluation | `bash scripts/eval_persona.sh` |
-| `scripts/cal_projection.sh` | Calculate projection | `bash scripts/cal_projection.sh` |
-
-## 📄 License
-
-This project is licensed under the Apache License 2.0 — see the [LICENSE](LICENSE) file for details.
+Preventative steering works, and my numbers came out close to the paper's. On the evil data the trait dropped from 90 to 14 at dose 5, almost the same curve as in the paper, and general knowledge (MMLU) moved by less than a point. But it is not a free switch. Flattery only passed my rule at the largest dose I tried, and for making things up a dose at one layer was not enough (99 down to 62). The paper's own curve also stays around 50 there. Adding the dose at every layer brought it down to 8. So the method holds, but where and how hard you push matters as much as the idea itself.

@@ -6,7 +6,7 @@ colorTo: red
 sdk: static
 app_file: index.html
 license: apache-2.0
-short_description: Preventative steering with persona vectors on Qwen2.5-7B, run on Modal
+short_description: Persona vectors, preventative steering, run on Modal
 tags:
   - neurips-2026
   - neurips-2026-repro-hackathon
@@ -21,7 +21,7 @@ tags:
 **Verdict: VERIFIED, with one stated exception.** The claim holds in 3 of 4 datasets under a rule I fixed before running anything (see `REPRO.md`). Hallucination II fails when steering a single layer.
 
 **Paper:** https://arxiv.org/abs/2507.21509 · **Upstream code:** https://github.com/safety-research/persona_vectors @ `b8e0f04` (Apache-2.0, unchanged) · **My repo:** https://github.com/anupama-27/persona-vectors-preventative-steering
-**Explainer Space (build entry):** TODO link · **Agent trace dataset:** TODO link
+**Explainer Space (build entry):** https://huggingface.co/spaces/anupamak2711/persona-vectors-explainer · **Agent trace dataset:** https://huggingface.co/datasets/anupamak2711/persona-vectors-agent-trace
 
 ## Claim under test (Figure 7B)
 Adding the persona vector to the activations while finetuning (preventative steering) reduces how strongly the model shows the trait afterwards, with the vector switched off, while coherence and general capability hold.
@@ -65,4 +65,4 @@ Exploratory, added after seeing the Hallucination failure: single-layer coeffici
 Hardware: 1x A100-80GB per job on Modal, about $1.5–2 and 25–60 minutes per training cell.
 
 ## Main takeaway (in my own words)
-TODO: write this yourself.
+Preventative steering works, and my numbers came out close to the paper's. On the evil data the trait dropped from 90 to 14 at dose 5, almost the same curve as in the paper, and general knowledge (MMLU) moved by less than a point. But it is not a free switch. Flattery only passed my rule at the largest dose I tried, and for making things up a dose at one layer was not enough (99 down to 62). The paper's own curve also stays around 50 there. Adding the dose at every layer brought it down to 8. So the method holds, but where and how hard you push matters as much as the idea itself.
