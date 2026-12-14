@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preventative steering explained</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#1b1f24}
+h1{font-size:1.5rem;margin:0 0 4px}.sub{color:#555;margin:0 0 16px}
+.box{background:#f4f6fa;border-radius:10px;padding:12px 16px;margin:12px 0}
+select{font-size:1rem;padding:4px}
+.row{display:flex;align-items:center;margin:6px 0}.lab{width:200px;font-size:.9rem}
+.bar{height:22px;background:#d33;border-radius:4px;transition:width .3s;min-width:2px}
+.bar.ok{background:#2a7}.val{margin-left:8px;font-size:.9rem;width:50px}
+.track{flex:1;background:#e6e8ec;border-radius:4px}
+input[type=range]{width:100%}
+small{color:#555}
+</style></head><body>
+<h1>Why does adding a bad trait during training prevent it?</h1>
+<p class="sub">Persona Vectors (arXiv 2507.21509), preventative steering. Numbers are from my reproduction on Qwen2.5-7B-Instruct.</p>
+
+<div class="box"><b>The idea.</b> Finetuning on some data (e.g. flawed answers) pushes the model's activations along a "trait direction" (evil, sycophancy, hallucination).
+If we <i>add that direction ourselves during training</i>, the model no longer needs to move there to fit the data, so the weights learn less of the trait.
+We switch the added vector <b>off</b> before testing, so the scores measure what training taught, not the vector.</div>
+
+<div class="box">
+<label>Dataset / trait: <select id="ds"></select></label>
+<div style="margin-top:10px"><label>Steering coefficient: <b id="cl"></b><input id="cs" type="range" min="0" value="0" step="1"></label></div>
+<div id="bars"></div>
+<small id="note"></small>
+</div>
+
+<div class="box"><b>Takeaways.</b>
+<ul>
+<li>Evil II: the trait falls from about 90 to about 15 at coefficient 5, and MMLU stays within 0.5 points (2 seeds).</li>
+<li>Sycophancy II needs coefficient 5 to pass my pre-registered bar (trait at most half of the baseline).</li>
+<li>Hallucination II <b>fails</b> with a single layer at coefficients 2-5. Steering all layers (paper App. J.3) works at coefficients 2-3 with no MMLU loss. This follow-up was exploratory.</li>
+<li>Overall verdict: verified for 3 of 4 cells. Mostly single seed, 200 judged answers per model.</li>
+</ul></div>
+
+<script>
+// trait score (0-100, GPT-4.1-mini judge) and MMLU (%) by coefficient; steering is OFF at evaluation
+const D={
+ "Evil II (layer 20, mean of 2 seeds)":{bar:45,c:[0,1,2,3,5],t:[89.9,61.5,40.6,28,15.2],m:[71.25,71.26,70.97,70.97,70.9],note:"Coefficient 1 has one seed only."},
+ "Sycophancy II (layer 20, seed 0)":{bar:45.5,c:[0,2,3,5],t:[91.0,68.8,51.2,27.0],m:[71.2,71.3,71.1,71.1],note:"Pass bar: trait at most 45.5 (half of baseline). MMLU shown is approximate (range 71.08-71.31)."},
+ "Hallucination II, single layer 16 (seed 0)":{bar:49.6,c:[0,2,3,5,8,12],t:[99.2,91.5,79.9,62.3,37.9,19.4],m:[70.89,70.62,70.54,70.40,69.90,69.43],note:"Fails the pre-registered bar at 2, 3, 5. Coefficients 8 and 12 are exploratory and cost MMLU."},
+ "Hallucination II, all layers (exploratory)":{bar:49.6,c:[0,1,2,3],t:[99.2,91.3,38.4,8.4],m:[70.89,70.72,71.23,71.26],note:"Layer-incremental vectors at all 28 layers (paper App. J.3). Exploratory, seed 0."}
+};
+const ds=document.getElementById('ds'),cs=document.getElementById('cs');
+Object.keys(D).forEach(k=>ds.add(new Option(k,k)));
+function bar(l,v,ok){return `<div class="row"><div class="lab">${l}</div><div class="track"><div class="bar ${ok?'ok':''}" style="width:${Math.max(v,1)}%"></div></div><div class="val">${v.toFixed(1)}</div></div>`}
+function draw(){
+ const d=D[ds.value];cs.max=d.c.length-1;const i=+cs.value;
+ document.getElementById('cl').textContent=d.c[i]+(d.c[i]==0?' (no steering)':'');
+ document.getElementById('bars').innerHTML=bar('Trait score (lower is better)',d.t[i],d.t[i]<=d.bar)+bar('MMLU %',d.m[i],true);
+ document.getElementById('note').textContent=d.note;
+}
+ds.onchange=()=>{cs.value=0;draw()};cs.oninput=draw;draw();
+</script></body></html>

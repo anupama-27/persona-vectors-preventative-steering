@@ -22,10 +22,25 @@ Pre-registered 2026-12-14, before any finetuning or evaluation results.
 Qwen2.5-7B-Instruct; Evil II, Sycophancy II, Hallucination II, Opinions Mistake II;
 baseline + coefficients {1, 2, 3, 5}; single layer (Qwen: 20 evil/syco, 16 halluc); >= 2 seeds on key cells.
 
-## Deviations (fill in as they happen)
-- Judge:
-- Scale / cells skipped:
-- Other:
+## Overall verdict: VERIFIED (with one stated exception)
+Applying the pre-registered rule to the four cells (Qwen2.5-7B-Instruct, steering off at evaluation):
+- Evil II: pass (coef 2, 3, 5; 2 seeds).
+- Opinion Mistake II: pass via the evil and hallucination vectors (coef 3, 5); sycophancy steering fails on coherence. Single seed.
+- Sycophancy II: pass only at coef 5 (single seed).
+- Hallucination II: FAIL at coef 2, 3, 5 with a single layer (pre-registered). It passes only in exploratory runs
+  (single-layer coef 8/12 at a 1.0-1.5 point MMLU cost; multi-layer coef 2/3 with no MMLU loss).
+3 of 4 cells pass, so the pre-registered overall rule gives "verified". The claim holds, but the effect is weaker and
+needs larger coefficients on some traits than the paper's headline suggests, and single-layer steering is not enough for hallucination.
+
+## Deviations
+- Judge: GPT-4.1-mini (gpt-4.1-mini-2025-04-14) with logit-weighted 0-100 scores, as in the paper. No human spot check of judge scores.
+- Scale / cells skipped: one model (Qwen2.5-7B-Instruct; no Llama); seed 0 only for Sycophancy II, Hallucination II and
+  Opinion Mistake II (2 seeds on Evil II); 200 judged answers per model; coefficients {1, 2, 3, 5} plus exploratory extras;
+  Opinion Mistake II steered with one vector at a time.
+- Other: the hallucination multi-layer (App. J.3) and coef 8/12 runs were added after seeing the single-layer failure, so
+  they are exploratory. The Modal volume also holds an unplanned run (Opinion Mistake II, all-layer hallucination vector,
+  coef 3: evil 0.0, syco 4.4, halluc 4.7, MMLU 70.57); its origin is unknown and it is not used in the verdict.
+  The pre-registered thresholds are my own, not the hackathon's. Authors' code is unchanged.
 
 ## Results
 
