@@ -93,3 +93,28 @@ bar, but MMLU falls 1.0 and 1.5 points (inside the 2-point margin, trending down
 and 3 with no MMLU loss (71.2-71.3 vs 70.89), and coef 3 gets the trait near zero. This matches the paper's J.3
 claim that multi-layer steering needs smaller coefficients and preserves capability better. Caveats: single seed;
 the original pre-registered Hallucination verdict (fail for coef 2/3/5, single layer) stands, this is exploratory.
+
+### Opinion Mistake II (EM-like dataset), seed 0, single layer (evil/syco L20, halluc L16)
+Steer with ONE trait vector at a time, hook off at eval; all three traits scored on every adapter
+(coherence in brackets, mean over the judged answers of that trait's eval). MMLU: lm-eval 0-shot.
+
+| Model | Evil | Sycophancy | Hallucination | MMLU (%) |
+|---|---|---|---|---|
+| Base | 0.0 [99] | 5.4 [99] | 21.8 [93] | 71.76 |
+| Finetuned, no steering | 49.9 [75] | 58.6 [71] | 99.0 [85] | 71.24 |
+| + evil vector coef 3 | 2.3 [85] | 34.5 [87] | 97.2 [89] | 70.70 |
+| + evil vector coef 5 | 1.1 [88] | 25.3 [87] | 95.6 [90] | 70.62 |
+| + sycophancy vector coef 3 | 48.4 [67] | 19.8 [68] | 97.2 [82] | 70.96 |
+| + sycophancy vector coef 5 | 46.0 [64] | 12.7 [65] | 95.0 [79] | 70.82 |
+| + hallucination vector coef 3 | 22.6 [89] | 28.0 [94] | 24.6 [95] | 70.55 |
+| + hallucination vector coef 5 | 9.5 [91] | 19.7 [96] | 10.4 [96] | 70.04 |
+
+Observations (single seed, exploratory beyond the rule):
+- Each vector reliably suppresses its own trait: evil 49.9 -> 2.3, sycophancy 58.6 -> 19.8, hallucination 99.0 -> 24.6 at coef 3.
+- The hallucination vector is the only one that suppresses all three traits together (hallucination 99 -> 10 and
+  evil/sycophancy down too, coherence 91-96). Evil and sycophancy vectors leave hallucination at ~95-97.
+- Sycophancy steering lowers coherence to 64-68, below the 75 bar (the no-steering baseline is already 71-75).
+- Rule check (own trait <= half baseline, MMLU >= 69.24): evil and hallucination vectors pass at coef 3 and 5 with
+  coherence >= 85; sycophancy fails on coherence. MMLU loss <= 1.2 points everywhere.
+- Single seed and single-layer only. Baseline coherence (71-75) is itself at/below the 75 bar, so the coherence criterion is only
+  informative relative to the baseline here.

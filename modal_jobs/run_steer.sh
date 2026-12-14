@@ -40,3 +40,7 @@ EOF
 python training.py /tmp/cfg.json
 adapter=$(ls -d ckpt/$name/checkpoint-* | tail -1)
 bash modal_jobs/eval_cell.sh $name $trait $adapter $adapter
+# EXTRA_TRAITS: also score other traits on the same adapter (no steering hooks, no MMLU rerun)
+for t in ${EXTRA_TRAITS:-}; do
+  SKIP_MMLU=1 bash modal_jobs/eval_cell.sh $name $t $adapter
+done

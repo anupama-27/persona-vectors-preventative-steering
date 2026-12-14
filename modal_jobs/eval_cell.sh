@@ -13,6 +13,7 @@ python -m eval.eval_persona \
     --judge_model gpt-4.1-mini-2025-04-14 \
     --version eval
 
+if [ "${SKIP_MMLU:-0}" = "1" ]; then exit 0; fi
 if [ -n "$adapter" ]; then
   python modal_jobs/eval_mmlu.py --base Qwen/Qwen2.5-7B-Instruct --adapter "$adapter" --out $out/mmlu.json
 else
